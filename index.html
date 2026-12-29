@@ -127,6 +127,8 @@
 
         .lines { display: flex; flex-direction: column; gap: 10px; padding-bottom: 210px; }
         .line { display: flex; gap: 12px; width: 100%; padding: 16px 16px 16px 14px; border: 0; border-radius: 18px; background: var(--white); box-shadow: inset 0 0 0 1px var(--tone-3), 0 3px 0 var(--tone-3); text-align: left; transition: transform 0.08s, box-shadow 0.08s, background-color 0.2s; }
+        .line { cursor: pointer; }
+        .line:has(.listen-btn:active) { transform: none; }
         .line:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--tone-3), 0 1px 0 var(--tone-3); }
         .line-no { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 8px; background: var(--tone-2); color: var(--tone-6); font-size: 13px; font-weight: 650; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums; }
         .line-body { flex: 1; min-width: 0; }
@@ -136,6 +138,16 @@
         .line-target p { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--tone-3); color: var(--tone-6); font-size: 18px; font-weight: 550; line-height: 1.45; overflow-wrap: break-word; }
         .line-target small { display: block; margin-top: 3px; color: var(--tone-5); font-size: 14px; font-weight: 450; }
         :lang(ja).line-target p, :lang(zh).line-target p { word-break: normal; line-break: strict; }
+        .ruby-line { line-height: 2.1 !important; }
+        .ruby-line ruby { ruby-position: over; }
+        :lang(zh).ruby-line ruby { margin: 0 0.12em; }
+        :lang(zh).ruby-line rt { font-family: "Lexend", sans-serif; }
+        .ruby-line rt { color: var(--tone-5); font-size: 0.6em; font-weight: 500; letter-spacing: 0; }
+        .listen-row { display: flex; gap: 8px; margin-top: 12px; }
+        .listen-btn { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 11px; border: 0; border-radius: 999px; background: var(--tone-2); color: var(--tone-6); font-size: 14px; font-weight: 600; transition: background-color 0.15s, transform 0.1s; }
+        .listen-btn .icon { width: 18px; height: 18px; }
+        .listen-btn:active { transform: scale(0.95); }
+        .listen-btn.speaking { background: var(--tone-6); color: var(--white); }
         .line-caret { flex: none; width: 18px; height: 18px; margin-top: 4px; color: var(--tone-4); transition: transform 0.25s var(--ease); }
         .line.open { background: oklch(0.985 0.008 var(--hue)); }
         .line.open .line-target { grid-template-rows: 1fr; }
@@ -217,6 +229,8 @@
         <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
         <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></symbol>
         <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+        <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4ZM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
+        <symbol id="i-slow" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></symbol>
         <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></symbol>
     </defs>
 </svg>
@@ -309,11 +323,11 @@
     // --- 숙제 데이터: ESC_SPEAKING 과 같은 파일을 읽는다 (새 숙제가 올라가면 여기에도 자동으로 생김) ---
     const DATA_BASE = 'https://zzzsunny-ume.github.io/ESC_SPEAKING/';
     const LANGS = {
-        en: { label: '🇺🇸 English', name: '영어', file: 'data.json', joiner: ' ' },
-        ja: { label: '🇯🇵 日本語', name: '일본어', file: 'data-ja.json', joiner: '' },
-        zh: { label: '🇨🇳 中文', name: '중국어', file: 'data-zh.json', joiner: '' },
-        es: { label: '🇪🇸 Español', name: '스페인어', file: 'data-es.json', joiner: ' ' },
-        fr: { label: '🇫🇷 Français', name: '프랑스어', file: 'data-fr.json', joiner: ' ' },
+        en: { label: '🇺🇸 English', name: '영어', file: 'data.json', joiner: ' ', tts: 'en-US' },
+        ja: { label: '🇯🇵 日本語', name: '일본어', file: 'data-ja.json', joiner: '', tts: 'ja-JP' },
+        zh: { label: '🇨🇳 中文', name: '중국어', file: 'data-zh.json', joiner: '', tts: 'zh-CN' },
+        es: { label: '🇪🇸 Español', name: '스페인어', file: 'data-es.json', joiner: ' ', tts: 'es-ES' },
+        fr: { label: '🇫🇷 Français', name: '프랑스어', file: 'data-fr.json', joiner: ' ', tts: 'fr-FR' },
     };
     const LANG_KEY = 'escLang';   // 단어·스피킹 페이지와 같은 저장소(같은 주소)라 고른 언어가 이어진다
     let lang = (() => {
@@ -363,7 +377,8 @@
         const surface = tiles.map(t => t.split('|')[0]).join(LANGS[lang].joiner);
         const readings = tiles.map(t => t.split('|')[1] || '');
         const reading = readings.some(Boolean) ? tiles.map((t, i) => readings[i] || t.split('|')[0]).join(' ') : '';
-        return { surface, reading };
+        const parts = tiles.map(t => { const [w, r = ''] = t.split('|'); return { w, r }; });
+        return { surface, reading, parts };
     }
 
     // ---------- 데이터 ----------
@@ -475,20 +490,56 @@
         box.lang = lang;
         s.questions.forEach((q, i) => {
             const { surface, reading } = sentenceOf(q);
-            const line = el('button', 'line');
+            const { parts } = sentenceOf(q);
+            const line = el('div', 'line');
+            line.tabIndex = 0;
+            line.setAttribute('role', 'button');
             line.setAttribute('aria-expanded', 'false');
             const body = el('div', 'line-body');
             body.append(el('div', 'line-ko', q.ko || q.meaning));
             const target = el('div', 'line-target');
             target.lang = lang;
             const inner = el('div');
-            const p = el('p', '', surface);
-            if (reading) p.append(el('small', '', reading));
+            const p = el('p');
+            if (reading) {
+                // 일본어·중국어: 단어 위에 읽는 법(후리가나·병음)을 작게 얹는다
+                p.className = 'ruby-line';
+                parts.forEach((part, k) => {
+                    if (k && LANGS[lang].joiner) p.append(LANGS[lang].joiner);
+                    const PUNCT = /[\s、。，．,.!?！？…~〜「」『』（）()：:；;]+/g;
+                    let rt = part.r.replace(PUNCT, '');
+                    const m = part.w.match(/^([「『（(]*)(.*?)([、。，．,.!?！？…~〜」』）)：:；;]*)$/s);
+                    let lead = m[1], w = m[2], tail = m[3], pre = '', suf = '';
+                    // 일본어: 앞뒤 가나(조사·어미)는 읽기가 같으니 빼고, 한자 위에만 얹는다
+                    if (lang === 'ja') {
+                        while (w.length > 1 && rt && w[0] === rt[0]) { pre += w[0]; w = w.slice(1); rt = rt.slice(1); }
+                        while (w.length > 1 && rt && w.at(-1) === rt.at(-1)) { suf = w.at(-1) + suf; w = w.slice(0, -1); rt = rt.slice(0, -1); }
+                    }
+                    p.append(lead + pre);
+                    if (rt && rt !== w) {
+                        const rb = el('ruby', '', w);
+                        rb.append(el('rt', '', rt));
+                        p.append(rb);
+                    } else p.append(w);
+                    p.append(suf + tail);
+                });
+            } else p.textContent = surface;
             inner.append(p);
+            const row = el('div', 'listen-row');
+            const listen = el('button', 'listen-btn');
+            listen.append(icon('i-sound'), '듣기');
+            const slow = el('button', 'listen-btn');
+            slow.append(icon('i-slow'), '천천히');
+            listen.onclick = e => { e.stopPropagation(); speak(surface, 0.9, listen); };
+            slow.onclick = e => { e.stopPropagation(); speak(surface, 0.6, slow); };
+            row.append(listen, slow);
+            inner.append(row);
             target.append(inner);
             body.append(target);
             line.append(el('span', 'line-no', String(i + 1)), body, icon('i-next', 'icon line-caret'));
-            line.onclick = () => { line.classList.toggle('open'); line.setAttribute('aria-expanded', line.classList.contains('open')); syncToggleAll(); };
+            const toggle = () => { line.classList.toggle('open'); line.setAttribute('aria-expanded', line.classList.contains('open')); syncToggleAll(); };
+            line.onclick = e => { if (!e.target.closest('.listen-btn')) toggle(); };
+            line.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === line) { e.preventDefault(); toggle(); } };
             box.append(line);
         });
         syncToggleAll();
@@ -537,6 +588,41 @@
         if (s) { history.replaceState({ set: s.id }, '', location.hash); openSet(s, false); }
     }
 
+    // ---------- 문장 듣기 (기기의 읽기 음성) ----------
+    let voices = [];
+    const loadVoices = () => { const v = window.speechSynthesis ? speechSynthesis.getVoices() : []; if (v.length) voices = v; };
+    if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+    let speakingBtn = null;
+    function stopSpeaking() {
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        speakingBtn && speakingBtn.classList.remove('speaking');
+        speakingBtn = null;
+    }
+    function speak(text, rate, btn) {
+        if (recState() === 'rec') return toast('녹음 중에는 들을 수 없어요 (녹음에 섞여요)');
+        const again = speakingBtn === btn;
+        stopSpeaking();
+        if (again) return;   // 읽는 중에 다시 누르면 멈춤
+        if (inKakao || !window.speechSynthesis) return openInBrowserSheet('발음을 들을 수 없어요');
+        const tts = LANGS[lang].tts, base = tts.split('-')[0];
+        const list = voices.length ? voices : speechSynthesis.getVoices();
+        const code = v => v.lang.replace('_', '-');
+        const voice = list.find(v => code(v) === tts && v.localService) || list.find(v => code(v).startsWith(base + '-') && v.localService)
+                   || list.find(v => code(v) === tts) || list.find(v => code(v).startsWith(base));
+        if (!voice && list.length && lang !== 'en') {
+            return sheet(`${LANGS[lang].name} 읽기 음성이 없어요`, `휴대폰 설정에서 '텍스트 음성 변환(TTS)'에 ${LANGS[lang].name} 음성을 추가하면 들을 수 있어요.\n아이폰: 설정 › 손쉬운 사용 › 읽기 및 말하기 › 음성`, [['확인', 'btn-glow', closeSheet]]);
+        }
+        const audioEl = $('audio');
+        if (!audioEl.paused) audioEl.pause();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = tts; u.rate = rate;
+        if (voice) u.voice = voice;
+        speakingBtn = btn;
+        btn.classList.add('speaking');
+        u.onend = u.onerror = () => { if (speakingBtn === btn) { btn.classList.remove('speaking'); speakingBtn = null; } };
+        speechSynthesis.speak(u);
+    }
+
     // ---------- 녹음 ----------
     let stream = null, recorder = null, chunks = [], blob = null, mime = '';
     let startedAt = 0, pausedTotal = 0, pausedAt = 0, tick = null, wakeLock = null;
@@ -561,7 +647,14 @@
     const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
     const inAppBrowser = inKakao || /(NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp)/i.test(navigator.userAgent);
 
+    let starting = false, cutReason = '';
     async function startRecording() {
+        if (starting || recState() === 'rec') return;   // 두 번 눌러도 녹음기는 하나만
+        starting = true;
+        try { await beginRecording(); } finally { starting = false; }
+    }
+    async function beginRecording() {
+        stopSpeaking();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
             return openInBrowserSheet('이 브라우저에서는 녹음이 안 돼요');
         }
@@ -585,14 +678,24 @@
         chunks = [];
         recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
         recorder.onstop = finishRecording;
-        recorder.start(1000);
+        recorder.onerror = () => { cutReason = '녹음 중 문제가 생겨 여기까지 저장했어요'; stopRecording(); };
+        // 전화가 오거나 다른 앱이 마이크를 가져가면 마이크가 끊긴다: 거기까지 녹음을 살린다
+        stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => {
+            if (recState() === 'rec') { cutReason = '마이크가 끊겨서 여기까지 저장했어요'; stopRecording(); }
+        }));
+        cutReason = '';
+        // mp4(아이폰·최신 크롬)는 조각 없이 한 파일로 받는 편이 가장 안전하다. webm은 1초마다 받아 둔다.
+        if (/mp4|aac/.test(mime)) recorder.start(); else recorder.start(1000);
         startedAt = performance.now(); pausedTotal = 0; pausedAt = 0;
         $('timer').textContent = '00:00';
         setPaused(false);
         showDock('rec');
         tick = setInterval(updateTimer, 250);
         startMeter();
-        try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+        try {
+            wakeLock = await navigator.wakeLock?.request('screen');
+            wakeLock?.addEventListener('release', () => { wakeLock = null; });
+        } catch (e) {}
     }
 
     const elapsed = () => ((pausedAt || performance.now()) - startedAt - pausedTotal) / 1000;
@@ -626,8 +729,14 @@
     function finishRecording() {
         duration = elapsed();
         releaseMic();
-        blob = new Blob(chunks, { type: mime.split(';')[0] });
         recorder = null;
+        if (!chunks.length || chunks.reduce((n, c) => n + c.size, 0) < 200) {
+            chunks = [];
+            showDock('idle');
+            return sheet('녹음이 저장되지 않았어요', '마이크에서 소리가 들어오지 않았어요. 다시 한 번 눌러 주세요.', [['확인', 'btn-glow', closeSheet]]);
+        }
+        blob = new Blob(chunks, { type: mime.split(';')[0] });
+        chunks = [];
         const audio = $('audio');
         if (audio.src) URL.revokeObjectURL(audio.src);
         audio.src = URL.createObjectURL(blob);
@@ -636,7 +745,8 @@
         $('seek-fill').style.width = '0';
         setPlayIcon(false);
         showDock('done');
-        toast('녹음이 끝났어요. 들어보고 저장·공유하세요');
+        toast(cutReason || '녹음이 끝났어요. 들어보고 저장·공유하세요');
+        cutReason = '';
     }
 
     // 소리 크기 막대
@@ -673,7 +783,7 @@
     }
 
     $('rec-start').onclick = () => {
-        if (inKakao) return openInBrowserSheet('카카오톡 안에서는 녹음이 잘 안 돼요', true);
+        if (inKakao) return openInBrowserSheet('녹음을 할 수 없어요', true);
         startRecording();
     };
     $('rec-stop').onclick = stopRecording;
@@ -796,6 +906,12 @@
         if (blob) clearRecording();
         return true;
     }
+    // 화면이 다시 보이면 화면 꺼짐 방지를 다시 건다 (다른 앱에 다녀오면 풀림)
+    document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState === 'visible' && recState() === 'rec' && !wakeLock) {
+            try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+        }
+    });
     window.addEventListener('beforeunload', e => {
         if (recState() === 'rec' || (blob && !saved)) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -818,8 +934,10 @@
         if (inKakao) actions.push(['다른 브라우저로 열기', 'btn-glow', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }]);
         if (allowTry) actions.push(['여기서 그냥 해 보기', 'btn-outline', () => { closeSheet(); startRecording(); }]);
         actions.push(['닫기', actions.length ? 'btn-outline' : 'btn-glow', closeSheet]);
-        sheet(title, inAppBrowser
-            ? '앱 안의 브라우저에서는 마이크나 파일 저장이 막혀 있을 수 있어요.\n오른쪽 아래(또는 위) 점 세 개를 눌러 Chrome이나 Safari로 열어 주세요.'
+        sheet(title, inKakao
+            ? '카카오 인앱 브라우저에서는 녹음과 발음 듣기가 지원되지 않습니다. 우측 아래 세 개의 점 버튼을 눌러 다른 브라우저로 열어주세요.'
+            : inAppBrowser
+            ? '앱 안의 브라우저에서는 녹음과 발음 듣기가 지원되지 않을 수 있어요. 점 세 개 버튼을 눌러 Safari나 Chrome으로 열어주세요.'
             : '최신 Chrome이나 Safari에서 열어 주세요.', actions);
     }
 
@@ -850,6 +968,8 @@
     $('search-clear').onclick = () => { $('search').value = ''; renderList(); $('search').focus(); };
 
     load();
+    // 카카오톡 안에서 열면 처음부터 안내 (단어 페이지와 같은 문구)
+    if (inKakao) openInBrowserSheet('다른 브라우저로 열어주세요');
 })();
 </script>
 </body>
