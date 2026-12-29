@@ -880,13 +880,15 @@
     $('share').onclick = async () => {
         if (!blob) return;
         const file = fileOf();
-        const title = current ? splitTitle(current.title).main : 'ESC 녹음';
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            const t0 = Date.now();
             try {
-                await navigator.share({ files: [file], title: `ESC 녹음 · ${title}` });
+                await navigator.share({ files: [file] });
                 saved = true;
             } catch (e) {
-                if (e && e.name !== 'AbortError') shareFallback();
+                // 사람이 공유 창을 닫은 경우(AbortError)만 조용히 넘긴다.
+                // 일부 안드로이드 브라우저는 공유 창을 띄우지도 못하고 바로 AbortError를 내므로, 1초 안에 끝났으면 안내를 띄운다.
+                if (!e || e.name !== 'AbortError' || Date.now() - t0 < 1000) shareFallback();
             }
         } else shareFallback();
     };
