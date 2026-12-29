@@ -850,8 +850,15 @@
         const safe = main.replace(/[\\/:*?"<>|~.]/g, '').replace(/\s*[&/]\s*/g, '_').replace(/\s+/g, '_').slice(0, 30);
         return `ESC_${stamp}_${safe}.${extOf(blob.type)}`;
     }
+    // 공유용 파일 형식: 안드로이드(크롬·삼성 인터넷)는 허용된 형식만 바로 공유된다.
+    // 'audio/mp4;codecs=...'처럼 코덱이 붙거나 audio/mp4이면 거절하므로, 확장자에 맞는 기본 형식만 붙인다.
+    function shareType() {
+        const ext = extOf(blob.type || '');
+        if (ext === 'm4a') return /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent) ? 'audio/mp4' : 'audio/x-m4a';
+        return ext === 'ogg' ? 'audio/ogg' : 'audio/webm';
+    }
     function fileOf() {
-        return new File([blob], fileName(), { type: blob.type || 'audio/mp4' });
+        return new File([blob], fileName(), { type: shareType() });
     }
 
     function download() {
