@@ -193,7 +193,9 @@
         .sheet :focus-visible { outline-color: var(--glow); }
         .sheet h2 { margin: 0 0 8px; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
         .sheet p { margin: 0 0 26px; color: var(--on-dark); font-size: 16px; line-height: 1.55; word-break: keep-all; white-space: pre-line; }
-        .sheet .btn + .btn { margin-top: 10px; }
+        /* 버튼 둘이면 단어 페이지처럼 [닫기 | 주요 버튼] 나란히, 셋이면 위아래로 */
+        #sheet-actions { display: flex; flex-direction: row-reverse; gap: 10px; }
+        #sheet-actions:has(> :nth-child(3)) { flex-direction: column; }
 
         .toast { position: fixed; left: 50%; bottom: calc(190px + env(safe-area-inset-bottom)); z-index: 40; padding: 12px 18px; border-radius: 999px; background: var(--tone-8); color: var(--white); font-size: 15px; font-weight: 550; white-space: nowrap; transform: translateX(-50%); animation: toastIn 0.3s var(--ease); }
 
@@ -931,7 +933,7 @@
 
     function openInBrowserSheet(title, allowTry) {
         const actions = [];
-        if (inKakao) actions.push(['다른 브라우저로 열기', 'btn-glow', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }]);
+        if (inKakao) actions.push(['다른 브라우저로', 'btn-glow', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }]);
         if (allowTry) actions.push(['여기서 그냥 해 보기', 'btn-outline', () => { closeSheet(); startRecording(); }]);
         actions.push(['닫기', actions.length ? 'btn-outline' : 'btn-glow', closeSheet]);
         sheet(title, inKakao
